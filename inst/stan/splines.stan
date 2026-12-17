@@ -7,8 +7,8 @@ functions{
   }
   // Building b spline basis
   // Code from https://github.com/milkha/Splines_in_Stan
-  vector build_b_spline(real[] t, real[] ext_knots, int ind, int order);
-  vector build_b_spline(real[] t, real[] ext_knots, int ind, int order) {
+  vector build_b_spline(array[] real t, array[] real ext_knots, int ind, int order);
+  vector build_b_spline(array[] real t, array[] real ext_knots, int ind, int order) {
     // INPUTS:
       //    t:          the points at which the b_spline is calculated
     //    ext_knots:  the set of extended knots
@@ -43,9 +43,9 @@ data {
   int<lower=0> nmissing;                                  // No. of missing grid locations
   int<lower=1> nrep;                                      // No. of replicates
   vector[(n1+n2+n1*n2+1)*nrep-nmissing] y;              // Observed drug-response
-  int ii_obs[(n1+n2+n1*n2+1)*nrep-nmissing];              // Indices of observed variables
-  real x1[n1];                                            // Concentrations of drug 1
-  real x2[n2];                                            // Concentrations of drug 2
+  array[(n1+n2+n1*n2+1)*nrep-nmissing] int ii_obs;       // Indices of observed variables
+  array[n1] real x1;                                     // Concentrations of drug 1
+  array[n2] real x2;                                     // Concentrations of drug 2
   vector[n_knots1] t1;                                    // Knots for drug 1
   vector[n_knots2] t2;                                    // Knots for drug 2
   int est_la;                                             // Boolean, estimating lower-asymptotes
@@ -62,7 +62,7 @@ transformed data{
   int num_basis2 = n_knots2 + degree - 1;              // total number of B-splines drug 2
   matrix[num_basis2, n2] B2;                           // matrix of B-splines drug 2
   
-  matrix[num_basis2, num_basis1] B[n2,n1];             // Combined Spline array
+  array[n2, n1] matrix[num_basis2, num_basis1] B;       // Combined Spline array
   
   matrix[num_basis1,num_basis1] U = 2*diag_matrix(rep_vector(1,num_basis1)); // Second order difference
   matrix[num_basis2,num_basis2] V = 2*diag_matrix(rep_vector(1,num_basis2)); // Second order difference
@@ -116,8 +116,8 @@ transformed data{
   }
   parameters {
     // For Non-Interaction
-    real<lower=0,upper=1> la_1[est_la ? 1 : 0];
-    real<lower=0,upper=1> la_2[est_la ? 1 : 0];
+    array[est_la ? 1 : 0] real<lower=0,upper=1> la_1;
+    array[est_la ? 1 : 0] real<lower=0,upper=1> la_2;
     real log10_ec50_1;
     real log10_ec50_2;
     real theta_1;
