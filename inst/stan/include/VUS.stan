@@ -1,6 +1,6 @@
-real VUS(matrix Z, real[] x1, real[] x2){
+real VUS(matrix Z, array[] real x1, array[] real x2){
   // Function calculating the "volume under the surface" metric for 2D dose-response functions
-    int d[2] = dims(Z);
+    array[2] int d = dims(Z);
     int n1 = d[2];
     int n2 = d[1];
     real rVUS = 0;

@@ -13,9 +13,9 @@ data {
   int<lower=0> nmissing;                                  // No. of missing grid locations
   int<lower=1> nrep;                                      // No. of replicates
   vector[(n1+n2+n1*n2+1)*nrep-nmissing] y;                // Observed drug-response
-  int ii_obs[(n1+n2+n1*n2+1)*nrep-nmissing];              // Indices of observed variables
-  real x1[n1];                                            // Concentrations of drug 1
-  real x2[n2];                                            // Concentrations of drug 2
+  array[(n1+n2+n1*n2+1)*nrep-nmissing] int ii_obs;       // Indices of observed variables
+  array[n1] real x1;                                     // Concentrations of drug 1
+  array[n2] real x2;                                     // Concentrations of drug 2
   int est_la;                                             // Boolean, estimating lower-asymptotes?
   int robust;                                             // Boolean, using mixture likelihood?
   int pcprior;                                            // Boolean, using PC prior for Matern covariance?
@@ -63,8 +63,8 @@ transformed data{
 }
 parameters {
   // For Non-Interaction
-  real<lower=0,upper=1> la_1[est_la ? 1 : 0];
-  real<lower=0,upper=1> la_2[est_la ? 1 : 0];
+  array[est_la ? 1 : 0] real<lower=0,upper=1> la_1;
+  array[est_la ? 1 : 0] real<lower=0,upper=1> la_2;
   real log10_ec50_1;
   real log10_ec50_2;
   real theta_1;
@@ -79,7 +79,7 @@ parameters {
   // For the GP
   real<lower=0> ell;
   real<lower=0> sigma_f;
-  real<lower=0> alpha[est_alpha ? 1 : 0];
+  array[est_alpha ? 1 : 0] real<lower=0> alpha;
   matrix[n2,n1] z;
 
 
